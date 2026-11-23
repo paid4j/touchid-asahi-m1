@@ -1,0 +1,6 @@
+/tmp/
+*.o
+*.ko
+*.pp
+*.mod
+tmp/
