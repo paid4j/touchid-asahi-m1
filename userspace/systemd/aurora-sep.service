@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Apple Secure Enclave (SEP) driver loader
+DefaultDependencies=no
+After=sysinit.target basic.target local-fs.target dev-disk-by\x2dpartlabel-iBootSystemContainer.device
+Wants=dev-disk-by\x2dpartlabel-iBootSystemContainer.device aurora-sep-ready.service
+Conflicts=shutdown.target
+Before=shutdown.target fprintd.service aurora-sep-ready.service
+RequiresMountsFor=/var/lib
+ConditionPathExists=/dev/disk/by-partlabel/iBootSystemContainer
+ConditionKernelCommandLine=!apple_sep.disable
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecCondition=/bin/sh -c 'modinfo -F filename apple_sep 2>/dev/null | grep -Eq "[.]ko([.](gz|xz|zst))?$"'
+ExecStart=/usr/local/sbin/aurora-sep-load
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

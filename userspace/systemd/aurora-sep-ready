@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Trigger Touch ID Catacomb restore and Mesa sensor attach before fprintd.
+set -eu
+
+dev="/dev/sep-bio"
+if [ ! -c "$dev" ]; then
+    echo "aurora-sep-ready: $dev absent; skipping" >&2
+    exit 0
+fi
+
+# First open activates Touch ID and restores enrolled prints from Catacombs.
+exec 3<"$dev"
+exec 3<&-
+
+diag=""
+for p in /sys/bus/platform/devices/*.sep/diag; do
+    if [ -r "$p/touchid" ]; then
+        diag="$p"
+        break
+    fi
+done
+
+if [ -z "$diag" ]; then
+    exit 0
+fi
+
+i=0
+while [ "$i" -lt 60 ]; do
+    state=$(cat "$diag/touchid" 2>/dev/null || echo unknown)
+    if [ "$state" = "ready" ]; then
+        echo "aurora-sep-ready: Touch ID ready (restore=$(cat "$diag/restore" 2>/dev/null), xart_guard=$(cat "$diag/xart_guard" 2>/dev/null), refusals=$(cat "$diag/xart_guard_refusals" 2>/dev/null))" >&2
+        exit 0
+    fi
+    if [ "$state" = "failed" ]; then
+        echo "aurora-sep-ready: Touch ID activation failed" >&2
+        exit 1
+    fi
+    sleep 0.5
+    i=$((i + 1))
+done
+
+echo "aurora-sep-ready: timed out waiting for diag/touchid=ready" >&2
+exit 1

@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-2.0-only
+[Unit]
+Description=Activate Apple Touch ID and restore enrolled fingerprints
+Requires=aurora-sep.service
+After=aurora-sep.service
+Before=fprintd.service aurora-touchid-boot.service
+ConditionPathExists=/dev/sep-bio
+JobTimeoutSec=60
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/aurora-sep-ready
+TimeoutStartSec=45
+
+[Install]
+WantedBy=multi-user.target

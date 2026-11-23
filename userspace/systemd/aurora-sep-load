@@ -1,0 +1,33 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Load apple_sep with platform-default xart_guard=1 once /var/lib and
+# iBootSystemContainer are mounted, and wait for /dev/sep-bio.
+set -eu
+
+if grep -qw 'apple_sep\.disable' /proc/cmdline 2>/dev/null; then
+    echo "aurora-sep-load: disabled via kernel command line" >&2
+    exit 0
+fi
+
+if ! modinfo -F filename apple_sep >/dev/null 2>&1; then
+    echo "aurora-sep-load: apple_sep module not present for $(uname -r); skipping" >&2
+    exit 0
+fi
+
+if ! grep -qw '^apple_sep' /proc/modules; then
+    /usr/sbin/modprobe apple_sep
+fi
+
+# Wait up to 30 seconds for SEP attach and /dev/sep-bio publication.
+i=0
+while [ "$i" -lt 150 ]; do
+    if [ -c /dev/sep-bio ]; then
+        echo "aurora-sep-load: /dev/sep-bio ready" >&2
+        exit 0
+    fi
+    sleep 0.2
+    i=$((i + 1))
+done
+
+echo "aurora-sep-load: timed out waiting for /dev/sep-bio" >&2
+exit 1
