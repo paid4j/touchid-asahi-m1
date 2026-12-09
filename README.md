@@ -66,3 +66,7 @@ All 8 macOS session records retained their original revisions;
 anti-replay state.
 
 See `userspace/README.md` for Fedora systemd units and SELinux policy.
+
+## Related
+
+- Packaged installer for Arch Linux ARM: [PlumTouch](https://github.com/B4nJuice/PlumTouch), with lock-screen unlock and a fingerprint window in [WayTouch](https://github.com/B4nJuice/WayTouch).
