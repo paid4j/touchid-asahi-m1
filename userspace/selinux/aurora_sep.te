@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 policy_module(aurora_sep, 1.4.0)
 
 ########################################

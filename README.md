@@ -4,6 +4,23 @@ Touch ID / SEP support for the 2020 M1 MacBook Air (J313, T8103, sepOS 13.5), ba
 
 Ports SEP support from `aurora-silicon/linux`, adds J313 Mesa/SPI2 support, and enables XART-protected keybag operations.
 
+## License
+
+Original project material, including the standalone `userspace/systemd/aurora-sep-load`
+script, is licensed under the [GNU Affero General Public License v3.0 only](LICENSE)
+(`AGPL-3.0-only`). The root license does not replace the terms for upstream or
+third-party material.
+
+- **Kernel patches:** The files in [`patches/`](patches/) are for the
+  [Asahi Linux kernel](https://github.com/AsahiLinux/linux/blob/asahi-7.2.15-2/COPYING)
+  and include material from [Aurora's Linux tree](https://github.com/aurora-silicon/linux).
+  The patched kernel stays GPL-2.0-only as a whole. Individual files retain
+  their existing SPDX terms, including dual licenses and the Linux syscall
+  exception where marked. The patch series is not relicensed to AGPL.
+- **Userspace:** See the [userspace license notes](userspace/README.md#license)
+  for the standalone loader and the GPL-2.0-only helper, units, and policy
+  files. The [GPLv2 text](LICENSES/GPL-2.0-only.txt) is included separately.
+
 ## Patches
 
 - `0001`: Runtime trusted-key registration.
